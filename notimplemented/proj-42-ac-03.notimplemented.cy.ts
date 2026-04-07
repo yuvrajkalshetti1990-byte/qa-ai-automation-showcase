@@ -1,3 +1,4 @@
+// @ts-nocheck — demo file, not a runnable project; Cypress types not installed
 /**
  * NOT IMPLEMENTED — PROJ-42 AC-3
  *
