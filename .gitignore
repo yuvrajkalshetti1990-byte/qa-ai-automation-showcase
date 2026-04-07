@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Test output
+test-results/
+cypress/videos/
+cypress/screenshots/
+playwright-report/
+*.zip
+
+# Environment — never commit real credentials
+.env
+*.env.local
+cypress.env.json
+
+# Build artifacts
+dist/
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+.idea/

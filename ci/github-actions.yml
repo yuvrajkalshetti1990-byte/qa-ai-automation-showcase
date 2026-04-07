@@ -1,0 +1,88 @@
+name: AI-Assisted QA Pipeline (Simplified)
+
+# This is a representative example of the CI structure.
+# The production pipeline includes orchestration logic, AC review scoring,
+# framework auto-detection, and structured Jira result posting.
+# Those components are internal to the system.
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+    inputs:
+      issue_key:
+        description: 'Jira Issue Key (e.g. PROJ-42)'
+        required: true
+        type: string
+
+jobs:
+
+  # ── Step 1: AI Planning + Generation (internal orchestration) ──────────────
+  ai-generate:
+    name: Plan and Generate Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Simulates the AI planning + generation flow.
+      # Real orchestrator reads Jira ACs, scores feasibility,
+      # and generates test files via VS Code agents (internal).
+      - name: Run AI orchestration (sample)
+        run: node scripts/sample-runner.js
+
+  # ── Step 2: Pre-flight + CI Execution ─────────────────────────────────────
+  test-cypress:
+    name: Cypress E2E Tests
+    needs: ai-generate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Pre-flight: validates env vars and fixture files before any test runs.
+      # Production version also checks external service reachability.
+      - name: Pre-flight validation
+        run: |
+          node -e "
+            const required = ['username', 'password'];
+            required.forEach(k => {
+              const val = process.env['CYPRESS_' + k];
+              console.log(val ? '  OK:   ' + k : '  WARN: ' + k + ' (default will apply)');
+            });
+          "
+
+      - name: Run Cypress tests
+        run: npx cypress run --config-file frameworks/cypress/cypress.config.ts
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-report
+          path: cypress-report/
+          retention-days: 14
+
+  # ── Step 3: Post results (internal Jira posting logic) ────────────────────
+  post-results:
+    name: Post Results to Jira
+    needs: test-cypress
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      # Production version classifies failures, posts structured comment,
+      # and transitions the Jira story to Done if all ACs pass.
+      - name: Post results (sample)
+        run: |
+          echo "Results classified and posted to Jira"
+          echo "Story transitioned if all automatable ACs passed"
